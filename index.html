@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SubTrack - Subscription Manager</title>
+
+<style>
+*{box-sizing:border-box;}
+body{
+    font-family:'Segoe UI',Tahoma,sans-serif;
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    margin:0;
+    padding:20px;
+    min-height:100vh;
+}
+
+header{
+    background:rgba(255,255,255,0.95);
+    color:#667eea;
+    padding:25px;
+    text-align:center;
+    border-radius:15px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.1);
+    margin-bottom:25px;
+}
+
+header h2{margin:0;font-size:28px;}
+
+.container{
+    max-width:900px;
+    margin:0 auto;
+    background:rgba(255,255,255,0.95);
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.1);
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+input, select{
+    width:100%;
+    padding:12px 15px;
+    border:2px solid #e0e0e0;
+    border-radius:8px;
+    font-size:14px;
+    transition:all 0.3s;
+}
+
+input:focus, select:focus{
+    outline:none;
+    border-color:#667eea;
+    box-shadow:0 0 0 3px rgba(102,126,234,0.1);
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+    transition:transform 0.2s,box-shadow 0.2s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    box-shadow:0 5px 15px rgba(102,126,234,0.4);
+}
+
+.view-toggle{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin:20px 0;
+}
+
+.view-toggle button{
+    background:#f0f0f0;
+    color:#333;
+}
+
+.view-toggle button:hover{
+    background:#667eea;
+    color:white;
+}
+
+.subscription{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:10px 0;
+    padding:15px;
+    background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);
+    border-radius:10px;
+    border-left:4px solid #667eea;
+    transition:transform 0.2s;
+}
+
+.subscription:hover{
+    transform:translateX(5px);
+}
+
+.subscription button{
+    width:auto;
+    padding:8px 15px;
+    background:#ff4757;
+    font-size:14px;
+}
+
+.subscription button:hover{
+    background:#ee5a6f;
+}
+
+.total{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+    font-size:18px;
+    text-align:center;
+}
+
+.total span{font-weight:bold;font-size:24px;}
+
+#reminders{
+    background:linear-gradient(135deg,#ffeaa7,#fdcb6e);
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:15px;
+    border-left:4px solid #f39c12;
+    font-weight:500;
+}
+
+#analytics{
+    background:linear-gradient(135deg,#a8edea,#fed6e3);
+    padding:20px;
+    border-radius:10px;
+    margin-top:20px;
+}
+
+#analytics h3{margin:0 0 15px 0;color:#333;}
+
+#categoryBreakdown div{
+    padding:10px;
+    margin:8px 0;
+    background:rgba(255,255,255,0.7);
+    border-radius:8px;
+    border-left:3px solid #667eea;
+}
+
+#calendar h3{color:#667eea;margin-top:0;}
+
+#calendar>div{
+    padding:12px;
+    margin:8px 0;
+    background:linear-gradient(135deg,#e0f7fa,#b2ebf2);
+    border-radius:8px;
+    border-left:4px solid #00acc1;
+    font-weight:500;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>SubTrack – Subscription Manager</h2>
+</header>
+
+<div class="container">
+
+
+
+<div class="form-grid">
+<input type="text" id="name" placeholder="Subscription Name">
+<input type="number" id="price" placeholder="Price">
+<select id="currency">
+<option value="₹">₹ INR</option>
+<option value="$">$ USD</option>
+<option value="€">€ EUR</option>
+<option value="£">£ GBP</option>
+</select>
+<select id="cycle">
+<option value="monthly">Monthly</option>
+<option value="yearly">Yearly</option>
+</select>
+<input type="date" id="renewalDate" placeholder="Renewal Date">
+<select id="category">
+<option value="Entertainment">Entertainment</option>
+<option value="Productivity">Productivity</option>
+<option value="Cloud Storage">Cloud Storage</option>
+<option value="Music">Music</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<button onclick="addSubscription()">➕ Add Subscription</button>
+
+<div class="view-toggle">
+<button onclick="showView('list')">📋 List View</button>
+<button onclick="showView('calendar')">📅 Calendar View</button>
+</div>
+
+<div id="reminders" style="display:none"></div>
+
+<div id="listView">
+<div id="list"></div>
+</div>
+
+<div id="calendarView" style="display:none">
+<div id="calendar"></div>
+</div>
+
+<div class="total">
+💰 Monthly Total: <span id="total">0</span><br>
+💵 Yearly Total: <span id="yearlyTotal">0</span>
+</div>
+
+<div id="analytics">
+<h3>📊 Spending by Category</h3>
+<div id="categoryBreakdown"></div>
+</div>
+
+</div>
+
+<script>
+
+let subscriptions = JSON.parse(localStorage.getItem('subscriptions')) || [];
+
+function addSubscription(){
+let name=document.getElementById("name").value;
+let price=parseFloat(document.getElementById("price").value);
+let currency=document.getElementById("currency").value;
+let cycle=document.getElementById("cycle").value;
+let renewalDate=document.getElementById("renewalDate").value;
+let category=document.getElementById("category").value;
+
+if(!name || !price) return;
+
+subscriptions.push({name,price,currency,cycle,renewalDate,category});
+saveData();
+render();
+
+document.getElementById("name").value="";
+document.getElementById("price").value="";
+document.getElementById("renewalDate").value="";
+}
+
+function saveData(){
+localStorage.setItem('subscriptions',JSON.stringify(subscriptions));
+}
+
+function render(){
+let list=document.getElementById("list");
+list.innerHTML="";
+
+let total=0;
+let yearlyTotal=0;
+let categoryTotals={};
+
+subscriptions.forEach((sub,index)=>{
+let currency=sub.currency||"₹";
+let monthly=sub.cycle==="yearly"?sub.price/12:sub.price;
+total+=monthly;
+yearlyTotal+=sub.cycle==="yearly"?sub.price:sub.price*12;
+
+let cat=sub.category||"Other";
+categoryTotals[cat]=(categoryTotals[cat]||0)+monthly;
+
+let renewalInfo=sub.renewalDate?` | Next: ${new Date(sub.renewalDate).toLocaleDateString()}`:"";
+
+list.innerHTML+=`
+<div class="subscription">
+<span><strong>${sub.name}</strong> - ${currency}${sub.price} (${sub.cycle})${renewalInfo}</span>
+<button onclick="removeSub(${index})">✕</button>
+</div>
+`;
+});
+
+document.getElementById("total").innerText=total.toFixed(2);
+document.getElementById("yearlyTotal").innerText=yearlyTotal.toFixed(2);
+
+renderAnalytics(categoryTotals);
+checkReminders();
+renderCalendar();
+}
+
+function renderAnalytics(categoryTotals){
+let html="";
+for(let cat in categoryTotals){
+html+=`<div>${cat}: ${categoryTotals[cat].toFixed(2)}/month</div>`;
+}
+document.getElementById("categoryBreakdown").innerHTML=html||"No data";
+}
+
+function checkReminders(){
+let reminders=document.getElementById("reminders");
+let alerts=[];
+let today=new Date();
+
+subscriptions.forEach(sub=>{
+if(sub.renewalDate){
+let renewal=new Date(sub.renewalDate);
+let diff=Math.ceil((renewal-today)/(1000*60*60*24));
+if(diff>=0 && diff<=7){
+alerts.push(`🔔 ${sub.name} renews in ${diff} day(s)`);
+}
+}
+});
+
+if(alerts.length>0){
+reminders.innerHTML=alerts.join("<br>");
+reminders.style.display="block";
+}else{
+reminders.style.display="none";
+}
+}
+
+function renderCalendar(){
+let calendar=document.getElementById("calendar");
+let html="<h3>📅 Upcoming Renewals</h3>";
+let items=subscriptions.filter(s=>s.renewalDate).sort((a,b)=>new Date(a.renewalDate)-new Date(b.renewalDate));
+
+items.forEach(sub=>{
+let currency=sub.currency||"₹";
+html+=`<div>
+📆 ${new Date(sub.renewalDate).toLocaleDateString()} - <strong>${sub.name}</strong> (${currency}${sub.price})
+</div>`;
+});
+
+calendar.innerHTML=items.length?html:"<p>No upcoming renewals</p>";
+}
+
+function showView(view){
+if(view==="list"){
+document.getElementById("listView").style.display="block";
+document.getElementById("calendarView").style.display="none";
+}else{
+document.getElementById("listView").style.display="none";
+document.getElementById("calendarView").style.display="block";
+}
+}
+
+function removeSub(index){
+subscriptions.splice(index,1);
+saveData();
+render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
